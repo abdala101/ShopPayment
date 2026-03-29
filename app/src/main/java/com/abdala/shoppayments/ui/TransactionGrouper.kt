@@ -12,14 +12,11 @@ object TransactionGrouper {
         )
 
         val result = mutableListOf<TransactionListItem>()
-
         val simGroups = sorted.groupBy { normalizeSimSlot(it.simSlot) }
 
         listOf("SIM 1", "SIM 2").forEach { sim ->
             val simItems = simGroups[sim].orEmpty()
             if (simItems.isEmpty()) return@forEach
-
-            result += TransactionListItem.Header(sim)
 
             val senderGroups = simItems.groupBy { normalizeSender(it.sender) }
 
@@ -27,12 +24,12 @@ object TransactionGrouper {
                 val senderItems = senderGroups[sender].orEmpty()
                 if (senderItems.isEmpty()) return@forEach
 
+                val key = GroupKey(simSlot = sim, sender = sender)
+
                 result += TransactionListItem.Header(
-                    when (sender) {
-                        "222" -> "ZAAD SHILLING"
-                        "898" -> "ZAAD USD"
-                        else -> sender
-                    }
+                    title = "${sim} • ${senderLabel(sender)}",
+                    key = key,
+                    expanded = true
                 )
 
                 senderItems.forEach { record ->
@@ -56,6 +53,14 @@ object TransactionGrouper {
         return when (sender.trim()) {
             "222" -> "222"
             "898" -> "898"
+            else -> sender.trim()
+        }
+    }
+
+    private fun senderLabel(sender: String): String {
+        return when (sender.trim()) {
+            "222" -> "ZAAD SHILLING"
+            "898" -> "ZAAD USD"
             else -> sender.trim()
         }
     }

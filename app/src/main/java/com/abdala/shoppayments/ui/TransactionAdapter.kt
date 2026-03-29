@@ -14,7 +14,8 @@ import java.util.Date
 import java.util.Locale
 
 class TransactionAdapter(
-    private val onClick: (TransactionRecord) -> Unit
+    private val onTransactionClick: (TransactionRecord) -> Unit,
+    private val onHeaderClick: (GroupKey) -> Unit
 ) : ListAdapter<TransactionListItem, RecyclerView.ViewHolder>(Diff) {
 
     companion object {
@@ -41,6 +42,7 @@ class TransactionAdapter(
 
     class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvHeader: TextView = itemView.findViewById(R.id.tv_section_header)
+        val tvChevron: TextView = itemView.findViewById(R.id.tv_section_chevron)
     }
 
     class TransactionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -54,52 +56,45 @@ class TransactionAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-
         return when (viewType) {
-            TYPE_HEADER -> {
-                val view = inflater.inflate(R.layout.item_section_header, parent, false)
-                HeaderViewHolder(view)
-            }
-            else -> {
-                val view = inflater.inflate(R.layout.item_transaction, parent, false)
-                TransactionViewHolder(view)
-            }
+            TYPE_HEADER -> HeaderViewHolder(inflater.inflate(R.layout.item_section_header, parent, false))
+            else -> TransactionViewHolder(inflater.inflate(R.layout.item_transaction, parent, false))
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is TransactionListItem.Header -> {
-                val headerHolder = holder as HeaderViewHolder
-                headerHolder.tvHeader.text = item.title
+                val h = holder as HeaderViewHolder
+                h.tvHeader.text = item.title
+                h.tvChevron.text = if (item.expanded) "▲" else "▼"
+                h.itemView.setOnClickListener { onHeaderClick(item.key) }
             }
 
             is TransactionListItem.TransactionRow -> {
-                val rowHolder = holder as TransactionViewHolder
+                val h = holder as TransactionViewHolder
                 val record = item.record
 
-                rowHolder.tvSender.text = record.sender
-                rowHolder.tvAmount.text = if (record.amount != null) {
+                h.tvSender.text = record.sender
+                h.tvAmount.text = if (record.amount != null) {
                     "${record.currency} ${record.amount}"
                 } else {
                     "Amount: unknown"
                 }
-                if (record.type == "RECEIVED") {
-                    rowHolder.tvAmount.setTextColor(rowHolder.itemView.context.getColor(R.color.green))
-                } else if (record.type == "SENT") {
-                    rowHolder.tvAmount.setTextColor(rowHolder.itemView.context.getColor(R.color.red))
-                } else {
-                    rowHolder.tvAmount.setTextColor(rowHolder.itemView.context.getColor(R.color.white))
-                }
-                rowHolder.tvType.text = record.type
-                rowHolder.tvSimSlot.text = record.simSlot
-                rowHolder.tvRaw.text = record.rawMessage
-                rowHolder.tvTime.text = SimpleDateFormat(
-                    "dd MMM yyyy, HH:mm",
-                    Locale.getDefault()
-                ).format(Date(record.timestamp))
+                h.tvType.text = record.type
+                h.tvSimSlot.text = record.simSlot
+                h.tvRaw.text = record.rawMessage
+                h.tvTime.text = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+                    .format(Date(record.timestamp))
 
-                rowHolder.itemView.setOnClickListener { onClick(record) }
+                val color = when (record.type) {
+                    "RECEIVED" -> h.itemView.context.getColor(R.color.green)
+                    "SENT" -> h.itemView.context.getColor(R.color.red)
+                    else -> h.itemView.context.getColor(R.color.white)
+                }
+                h.tvAmount.setTextColor(color)
+
+                h.itemView.setOnClickListener { onTransactionClick(record) }
             }
         }
     }
