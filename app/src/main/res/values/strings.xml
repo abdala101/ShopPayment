@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shop Payments</string>
+
+    <string name="login_title">Shop Payments</string>
+    <string name="login_subtitle">Sign in to the command console</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Login</string>
+
+    <string name="overview_title">Overview</string>
+    <string name="overview_subtitle">Live SMS transaction monitor</string>
+    <string name="logout_button">Logout</string>
+
+    <string name="all_transactions">All transactions</string>
+
+    <string name="merchant">Merchant</string>
+    <string name="zaad_cabdale">Zaad Cabdale</string>
+
+    <string name="customer_placeholder">Customer Name</string>
+    <string name="device_placeholder">Device ID</string>
+
+    <string name="participant">Participant</string>
+    <string name="raw_message">Raw Message</string>
+    <string name="delete_transaction">Delete Transaction</string>
+</resources>
